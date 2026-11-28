@@ -1,0 +1,776 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --paper: #f4f3ee;
+  --paper-card: #faf9f5;
+  --paper-tile: #eae8e1;
+  --paper-mid: #dfddd4;
+  --ink: #111111;
+  --ink-muted: #5e5d58;
+  --red-stamp: #ce2029;
+  --shadow-ink: 3px 3px 0px #111111;
+}
+
+body {
+  background-color: var(--paper);
+  background-image: radial-gradient(#c8c6bd 1px, transparent 1px);
+  background-size: 14px 14px;
+  color: var(--ink);
+  font-family: "Space Mono", monospace;
+  min-height: 100vh;
+  padding: 14px 12px calc(24px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+.dossier-shell {
+  width: 100%;
+  max-width: 900px;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* TOP HARDWARE BAR */
+.top-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--paper-card);
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--shadow-ink);
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.brand-stamp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.06em;
+}
+
+.ink-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red-stamp);
+  display: inline-block;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.spec-tag {
+  font-size: 10px;
+  color: var(--ink-muted);
+  letter-spacing: 0.08em;
+}
+
+/* BUTTONS WITH TACTILE NEO-BRUTALIST PRESS */
+button {
+  font-family: "Space Mono", monospace;
+  color: var(--ink);
+  background: var(--paper-card);
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.12s ease;
+}
+
+button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none !important;
+}
+
+.chip-btn {
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0px var(--ink);
+}
+
+/* PAPER CARDS & CROP MARKS */
+.paper-card {
+  position: relative;
+  background: var(--paper-card);
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--shadow-ink);
+  padding: 16px;
+}
+
+.crop {
+  position: absolute;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+.crop.tl { top: 4px; left: 5px; }
+.crop.tr { top: 4px; right: 5px; }
+.crop.bl { bottom: 4px; left: 5px; }
+.crop.br { bottom: 4px; right: 5px; }
+
+.perforation {
+  border-top: 1.5px dashed var(--ink-muted);
+  margin: 14px 0;
+}
+
+/* =====================================================
+   COVER SHEET (SETUP SCREEN)
+   ===================================================== */
+.cover-card {
+  max-width: 500px;
+  margin: 8px auto;
+  text-align: center;
+}
+
+.cover-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ink-muted);
+  letter-spacing: 0.08em;
+}
+
+.hero-dot-logo {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0 8px;
+}
+
+.cover-tagline {
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.setup-group {
+  text-align: left;
+  margin-bottom: 14px;
+}
+
+.field-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.seg-grid {
+  display: grid;
+  gap: 6px;
+}
+.seg-grid.three-col { grid-template-columns: repeat(3, 1fr); }
+.seg-grid.four-col { grid-template-columns: repeat(4, 1fr); }
+
+.seg-btn {
+  padding: 8px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--paper);
+}
+
+.seg-btn.active {
+  background: var(--ink);
+  color: var(--paper-card);
+}
+
+.sub-options {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px dashed var(--ink);
+  background: var(--paper);
+}
+
+.hidden { display: none !important; }
+
+.mini-note {
+  display: block;
+  font-size: 9px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.06em;
+}
+
+input[type="text"], input[type="number"] {
+  width: 100%;
+  background: var(--paper-card);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-family: "Space Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 10px;
+  text-transform: uppercase;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--red-stamp);
+}
+
+.launch-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px;
+  background: var(--red-stamp);
+  color: #ffffff;
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--shadow-ink);
+  font-family: "DotGothic16", "Space Mono", monospace;
+  font-size: 19px;
+  letter-spacing: 0.12em;
+}
+
+.cover-footer-stamp, .bottom-stamp {
+  margin-top: 14px;
+  font-size: 10px;
+  color: var(--ink-muted);
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+/* =====================================================
+   ARENA: RESPONSIVE 2-COLUMN DESKTOP / 1-COLUMN MOBILE
+   ===================================================== */
+.arena-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .arena-grid {
+    grid-template-columns: 1fr;
+    max-width: 450px;
+    margin: 0 auto;
+    gap: 8px;
+  }
+
+  /* Flatten columns so telemetry + pointer can sit above the board */
+  .arena-left,
+  .arena-right {
+    display: contents;
+  }
+
+  .telemetry-row { order: 1; }
+  .pointer-card { order: 2; padding: 8px 10px; }
+  .board-card { order: 3; padding: 10px; }
+  .sys-log { order: 4; }
+  .control-strip { order: 5; }
+  .keycap-row { order: 6; }
+  .scorecard-card { order: 7; padding: 10px 12px; }
+
+  .board {
+    width: min(100%, 43dvh);
+    margin: 0 auto;
+  }
+
+  .keycap { padding: 7px 0; }
+  .scorecard-list { max-height: 110px; }
+
+  .top-strip {
+    padding: 6px 10px;
+    margin-bottom: 10px;
+  }
+
+  .brand-stamp { font-size: 10px; }
+}
+
+@media (max-width: 440px) {
+  .top-strip .spec-tag { display: none; }
+  body { padding: 10px 8px calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+
+.board-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.board-stage {
+  position: relative;
+}
+
+.board {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--paper-mid);
+  border: 1.5px solid var(--ink);
+  padding: 8px;
+  display: grid;
+  gap: 7px;
+  touch-action: none;
+}
+
+.board.size-3 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.board.size-4 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); }
+.board.size-5 { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 5px; padding: 6px; }
+
+/* RUBBER STAMP OVERLAY ON BOARD */
+.rubber-stamp {
+  position: absolute;
+  inset: 0;
+  background: rgba(244, 243, 238, 0.86);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.rubber-stamp span {
+  border: 3px solid var(--red-stamp);
+  color: var(--red-stamp);
+  font-family: "DotGothic16", "Space Mono", monospace;
+  font-size: 32px;
+  letter-spacing: 0.14em;
+  padding: 6px 18px;
+  transform: rotate(-7deg);
+  background: var(--paper-card);
+  box-shadow: 3px 3px 0px var(--red-stamp);
+}
+
+.rubber-stamp small {
+  margin-top: 12px;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+/* =====================================================
+   4-STAGE PAPER CONTRAST INVERSION TILES (7-B)
+   ===================================================== */
+.tile {
+  position: relative;
+  background: var(--paper-tile);
+  border: 1px solid #c4c1b6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile.new { animation: inkPop 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+.tile.merged { animation: stampPulse 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ARCHITECTURAL INNER CORNER TICKS ON EMPTY CELLS */
+.tile.empty::before,
+.tile.empty::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+}
+
+.tile.empty::before {
+  top: 3px;
+  left: 3px;
+  border-top: 1.5px solid #c4c1b6;
+  border-left: 1.5px solid #c4c1b6;
+}
+
+.tile.empty::after {
+  bottom: 3px;
+  right: 3px;
+  border-bottom: 1.5px solid #c4c1b6;
+  border-right: 1.5px solid #c4c1b6;
+}
+
+/* FLOATING RED-INK MERGE SCORE POPUP */
+.score-popup {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  font-family: "DotGothic16", "Space Mono", monospace;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--red-stamp);
+  text-shadow: 1px 1px 0 var(--paper-card);
+  pointer-events: none;
+  animation: scoreFloat 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes scoreFloat {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+  25% { opacity: 1; transform: translate(-50%, -65%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -160%) scale(1); }
+}
+
+@keyframes inkPop {
+  from { transform: scale(0.7); opacity: 0.3; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes stampPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* Stage 1: 2 & 4 (Crisp Paper + Thin Ink Border) */
+.tile.v2, .tile.v4 {
+  background: var(--paper-card);
+  border: 1.5px solid var(--ink);
+}
+
+/* Stage 2: 8 to 64 (Tinted Archival Paper + Thick Ink Border + Corner Dot) */
+.tile.v8, .tile.v16, .tile.v32, .tile.v64 {
+  background: var(--paper-mid);
+  border: 2px solid var(--ink);
+}
+.tile.v8::after, .tile.v16::after, .tile.v32::after, .tile.v64::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--red-stamp);
+}
+
+/* Stage 3: 128 to 512 (Inverted Solid Ink Black + Paper White Dots) */
+.tile.v128, .tile.v256, .tile.v512 {
+  background: var(--ink);
+  border: 2px solid var(--ink);
+}
+.tile.v128 .d.on, .tile.v256 .d.on, .tile.v512 .d.on {
+  background: var(--paper-card);
+}
+
+/* Stage 4: 1024, 2048+ (Archival Red Stamp #CE2029 + White Dots) */
+.tile.v1024, .tile.v2048, .tile.v4096, .tile.v8192 {
+  background: var(--red-stamp);
+  border: 2px solid var(--ink);
+}
+.tile.v1024 .d.on, .tile.v2048 .d.on, .tile.v4096 .d.on, .tile.v8192 .d.on {
+  background: #ffffff;
+}
+
+/* 5x7 CIRCULAR LED DOT-MATRIX NUMBERS */
+.dot-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.dot-digit {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+}
+
+.d {
+  width: var(--dot-sz, 4px);
+  height: var(--dot-sz, 4px);
+  border-radius: 50%;
+  background: transparent;
+}
+.d.on { background: var(--ink); }
+
+.dot-num.len-1 { --dot-sz: 4.5px; gap: 5px; }
+.dot-num.len-2 { --dot-sz: 3.6px; gap: 4px; }
+.dot-num.len-3 { --dot-sz: 2.7px; gap: 3px; }
+.dot-num.len-4 { --dot-sz: 2px; gap: 2.5px; }
+
+.board.size-5 .dot-num.len-3 { --dot-sz: 2.1px; gap: 2px; }
+.board.size-5 .dot-num.len-4 { --dot-sz: 1.5px; gap: 1.5px; }
+.board.size-5 .dot-digit { gap: 1.2px; }
+
+.hero-dot-logo .dot-num { --dot-sz: 5.5px; gap: 9px; }
+.hero-dot-logo .dot-digit { gap: 2.5px; }
+
+/* SYS LOG & KEYCAPS */
+.sys-log {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  font-size: 10px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.keycap-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.keycap {
+  padding: 9px 0;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0px var(--ink);
+}
+
+.keycap.pressed {
+  background: var(--ink);
+  color: var(--paper-card);
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* =====================================================
+   RIGHT COLUMN: TELEMETRY, POINTER & '+' SCORECARD
+   ===================================================== */
+.arena-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.telemetry-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.stat-box {
+  background: var(--paper-card);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0px var(--ink);
+  padding: 7px 4px;
+  text-align: center;
+}
+
+.stat-box small {
+  display: block;
+  font-size: 9px;
+  color: var(--ink-muted);
+}
+
+.stat-box strong {
+  font-family: "DotGothic16", "Space Mono", monospace;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+/* PERFORMANCE POINTER GAUGE */
+.pointer-card {
+  padding: 10px 12px;
+}
+
+.pointer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.tier-pill {
+  font-family: "DotGothic16", "Space Mono", monospace;
+  font-size: 13px;
+  padding: 1px 8px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+
+.tier-pill.red-rank {
+  background: var(--red-stamp);
+  color: #ffffff;
+}
+
+.gauge-area {
+  position: relative;
+  padding-top: 12px;
+}
+
+.pointer-arrow {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--red-stamp);
+  font-size: 11px;
+  line-height: 1;
+  transition: left 0.25s ease;
+}
+
+.gauge-bar {
+  width: 100%;
+  height: 7px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+
+.gauge-fill {
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.gauge-fill.red-fill {
+  background: var(--red-stamp);
+}
+
+.gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+/* CONTROL BUTTONS */
+.control-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.act-btn {
+  padding: 8px 3px;
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0px var(--ink);
+}
+
+.stamp-act {
+  border-color: var(--red-stamp);
+  color: var(--red-stamp);
+}
+
+/* '+' ADD PLAYER & SCORECARD CARD */
+.scorecard-card {
+  padding: 12px 14px;
+}
+
+.sc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.active-name {
+  font-family: "DotGothic16", "Space Mono", monospace;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  color: var(--red-stamp);
+}
+
+.link-clear {
+  border: none;
+  background: transparent;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: underline;
+  color: var(--ink-muted);
+}
+
+.plus-box-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px;
+  border: 1.5px dashed var(--ink);
+  background: var(--paper);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.plus-box-btn:hover {
+  border-style: solid;
+  border-color: var(--red-stamp);
+}
+
+.plus-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: var(--red-stamp);
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.nickname-form {
+  display: flex;
+  gap: 5px;
+}
+
+.set-btn {
+  padding: 0 12px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cancel-btn {
+  padding: 0 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sc-list-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.scorecard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 175px;
+  overflow-y: auto;
+}
+
+.sc-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  font-size: 11px;
+}
+
+.sc-item.rank-1 {
+  border: 1.5px solid var(--red-stamp);
+  background: var(--paper-card);
+}
+
+.sc-rank {
+  font-weight: 700;
+  color: var(--red-stamp);
+  margin-right: 5px;
+}
+
+.sc-tier {
+  font-size: 9px;
+  padding: 1px 5px;
+  border: 1px solid var(--ink);
+  margin-left: 6px;
+}

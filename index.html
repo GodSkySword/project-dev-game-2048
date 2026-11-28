@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Dev Game 2048 // Paper Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Space+Mono:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="dossier-shell">
+    <!-- TOP HARDWARE & PROJECT STAMP BAR -->
+    <header class="top-strip">
+      <div class="brand-stamp">
+        <span class="ink-dot"></span>
+        <span>PROJECT DEV GAME 2048</span>
+      </div>
+      <div class="top-controls">
+        <span class="spec-tag">PAPER-OS // REV.01</span>
+        <button id="sfxToggle" class="chip-btn" onclick="AudioFX.toggle()">SFX: ON</button>
+      </div>
+    </header>
+
+    <!-- =====================================================
+         SCREEN 1: COVER SHEET (SETUP & RULES)
+         ===================================================== -->
+    <section id="coverScreen" class="screen active">
+      <div class="paper-card cover-card">
+        <span class="crop tl">+</span><span class="crop tr">+</span>
+        <span class="crop bl">+</span><span class="crop br">+</span>
+
+        <div class="cover-meta">
+          <span>DOC-ID: DEV-2048</span>
+          <span>MODE: MONOCHROME E-INK</span>
+        </div>
+
+        <div id="heroDotLogo" class="hero-dot-logo" aria-label="2048"></div>
+        <p class="cover-tagline">Tactile Dot-Matrix Number Puzzle — Merge tiles, beat limits, and climb from GOOD to BEST.</p>
+
+        <div class="perforation"></div>
+
+        <!-- GRID SIZE SELECTOR (10-B) -->
+        <div class="setup-group">
+          <label class="field-label">01 // SELECT MATRIX GRID SIZE</label>
+          <div class="seg-grid three-col" id="gridSizeGroup">
+            <button class="seg-btn" data-size="3" onclick="App.setGridSize(3)">3×3 QUICK</button>
+            <button class="seg-btn active" data-size="4" onclick="App.setGridSize(4)">4×4 CLASSIC</button>
+            <button class="seg-btn" data-size="5" onclick="App.setGridSize(5)">5×5 PRO</button>
+          </div>
+        </div>
+
+        <!-- CHALLENGE CONSTRAINT BOX: ENDLESS / MOVES (35,45,50,60) / TIMER (13) -->
+        <div class="setup-group">
+          <label class="field-label">02 // MATCH CONSTRAINT (OPTIONAL)</label>
+          <div class="seg-grid three-col" id="constraintTypeGroup">
+            <button class="seg-btn active" data-type="endless" onclick="App.setConstraintType('endless')">ENDLESS</button>
+            <button class="seg-btn" data-type="moves" onclick="App.setConstraintType('moves')">MOVE CAP</button>
+            <button class="seg-btn" data-type="time" onclick="App.setConstraintType('time')">TIMER</button>
+          </div>
+
+          <!-- MOVE LIMIT PRESETS -->
+          <div id="movePresets" class="sub-options hidden">
+            <span class="mini-note">SELECT MAX MOVES ALLOWED:</span>
+            <div class="seg-grid four-col">
+              <button class="seg-btn active" data-moves="35" onclick="App.setMoveLimit(35)">35</button>
+              <button class="seg-btn" data-moves="45" onclick="App.setMoveLimit(45)">45</button>
+              <button class="seg-btn" data-moves="50" onclick="App.setMoveLimit(50)">50</button>
+              <button class="seg-btn" data-moves="60" onclick="App.setMoveLimit(60)">60</button>
+            </div>
+          </div>
+
+          <!-- TIME LIMIT PRESETS + CUSTOM INPUT -->
+          <div id="timePresets" class="sub-options hidden">
+            <span class="mini-note">SELECT DURATION OR ENTER SECONDS:</span>
+            <div class="seg-grid four-col">
+              <button class="seg-btn active" data-sec="60" onclick="App.setTimeLimit(60)">01:00</button>
+              <button class="seg-btn" data-sec="120" onclick="App.setTimeLimit(120)">02:00</button>
+              <button class="seg-btn" data-sec="180" onclick="App.setTimeLimit(180)">03:00</button>
+              <input id="customSecInput" type="number" min="15" max="900" placeholder="SEC" onchange="App.setCustomTime(this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- INITIAL PLAYER NICKNAME -->
+        <div class="setup-group">
+          <label class="field-label">03 // STARTING PLAYER NICKNAME</label>
+          <div class="inline-entry">
+            <input id="coverPlayerInput" type="text" maxlength="12" placeholder="ENTER NICKNAME (E.G. GANESH)" />
+          </div>
+        </div>
+
+        <button class="launch-btn" onclick="App.enterArena()">
+          ▶ START MATCH SESSION
+        </button>
+
+        <div class="cover-footer-stamp">PROJECT DEV GAME 2048 // ARCHIVAL PAPER UI</div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 2: RESPONSIVE 2-COLUMN GAME ARENA
+         ===================================================== -->
+    <section id="arenaScreen" class="screen">
+      <div class="arena-grid">
+
+        <!-- LEFT COLUMN: MATRIX BOARD & TACTILE CONTROLS -->
+        <div class="arena-left">
+          <div class="paper-card board-card">
+            <span class="crop tl">+</span><span class="crop tr">+</span>
+            <span class="crop bl">+</span><span class="crop br">+</span>
+
+            <div class="board-header">
+              <span id="gridBadge" class="spec-tag">MATRIX: 4×4</span>
+              <span id="modeBadge" class="spec-tag">MODE: ENDLESS</span>
+            </div>
+
+            <!-- BOARD WRAPPER WITH RUBBER STAMP OVERLAY -->
+            <div class="board-stage">
+              <div id="board" class="board size-4"></div>
+              <div id="stampOverlay" class="rubber-stamp hidden">
+                <span id="stampMain">LOCKED</span>
+                <small id="stampSub">RANK: EXCELLENT</small>
+              </div>
+            </div>
+
+            <!-- SYSTEM LOG LINE -->
+            <div id="sysLog" class="sys-log">SYS.LOG // READY — USE ARROWS, WASD OR SWIPE</div>
+
+            <!-- REACTIVE TACTILE KEYCAPS -->
+            <div class="keycap-row">
+              <button class="keycap" data-dir="left" onclick="App.move('left')" title="Left (A / ←)">←</button>
+              <button class="keycap" data-dir="up" onclick="App.move('up')" title="Up (W / ↑)">↑</button>
+              <button class="keycap" data-dir="down" onclick="App.move('down')" title="Down (S / ↓)">↓</button>
+              <button class="keycap" data-dir="right" onclick="App.move('right')" title="Right (D / →)">→</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: TELEMETRY, PERFORMANCE POINTER & '+' PLAYER SCORECARD -->
+        <div class="arena-right">
+
+          <!-- TELEMETRY BOXES -->
+          <div class="telemetry-row">
+            <div class="stat-box">
+              <small>SCORE</small>
+              <strong id="scoreVal">00000</strong>
+            </div>
+            <div class="stat-box">
+              <small>HIGHEST</small>
+              <strong id="bestVal">00000</strong>
+            </div>
+            <div class="stat-box">
+              <small>MOVES</small>
+              <strong id="movesVal">000</strong>
+            </div>
+            <div class="stat-box">
+              <small id="limitLabel">MAX TILE</small>
+              <strong id="limitVal">0002</strong>
+            </div>
+          </div>
+
+          <!-- LIVE PERFORMANCE POINTER GAUGE (12-B) -->
+          <div class="paper-card pointer-card">
+            <div class="pointer-top">
+              <span class="field-label" style="margin:0;">PERFORMANCE POINTER</span>
+              <span id="tierBadge" class="tier-pill">WARMUP</span>
+            </div>
+            <div class="gauge-area">
+              <div id="gaugePointer" class="pointer-arrow" style="left: 4%;">▼</div>
+              <div class="gauge-bar">
+                <div id="gaugeFill" class="gauge-fill" style="width: 4%;"></div>
+              </div>
+              <div class="gauge-labels">
+                <span>START</span>
+                <span>GOOD</span>
+                <span>BETTER</span>
+                <span>EXCELLENT</span>
+                <span>BEST</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTION BUTTONS (LIMITED 3 UNDOS) -->
+          <div class="control-strip">
+            <button class="act-btn" onclick="App.restartCurrentPlayer()">↻ RESET</button>
+            <button class="act-btn" onclick="App.undo()">↩ UNDO [<span id="undoCount">3</span>/3]</button>
+            <button class="act-btn stamp-act" onclick="App.finishAndLogTurn()">✓ SAVE SCORE</button>
+            <button class="act-btn" onclick="App.backToCover()">← SETUP</button>
+          </div>
+
+          <!-- PASS & PLAY '+' PLAYER SCORECARD BOX (Q9 + Q14) -->
+          <div class="paper-card scorecard-card">
+            <span class="crop tl">+</span><span class="crop tr">+</span>
+            <span class="crop bl">+</span><span class="crop br">+</span>
+
+            <div class="sc-header">
+              <div>
+                <span class="field-label" style="margin:0;">ACTIVE PLAYER</span>
+                <div id="activePlayerDisplay" class="active-name">PLAYER 01</div>
+              </div>
+              <button class="link-clear" onclick="ScoreBoard.clear()">CLEAR</button>
+            </div>
+
+            <!-- '+' ADD / SWITCH NEXT PLAYER TRIGGER BOX -->
+            <div class="add-player-zone">
+              <button id="addPlayerTrigger" class="plus-box-btn" onclick="ScoreBoard.openInput()">
+                <span class="plus-icon">+</span>
+                <span>ADD NICKNAME / NEXT PLAYER TURN</span>
+              </button>
+
+              <div id="nicknameForm" class="nickname-form hidden">
+                <input id="nicknameInput" type="text" maxlength="12" placeholder="TYPE NICKNAME..." />
+                <button class="set-btn" onclick="ScoreBoard.confirmPlayer()">SET</button>
+                <button class="cancel-btn" onclick="ScoreBoard.closeInput()">✕</button>
+              </div>
+            </div>
+
+            <div class="perforation"></div>
+
+            <div class="sc-list-head">
+              <span>SESSION SCORECARD</span>
+              <span>SCORE // RANK</span>
+            </div>
+            <div id="scorecardList" class="scorecard-list"></div>
+          </div>
+        </div>
+      </div>
+ <footer class="bottom-stamp">PROJECT DEV GAME 2048 // PAPER-STYLE DOT-MATRIX EDITION</footer>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
