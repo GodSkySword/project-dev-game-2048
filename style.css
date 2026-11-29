@@ -7,19 +7,44 @@
 }
 
 :root {
-  --paper: #f4f3ee;
+  --paper: #F4F3EE;
   --paper-card: #faf9f5;
   --paper-tile: #eae8e1;
   --paper-mid: #dfddd4;
   --ink: #111111;
   --ink-muted: #5e5d58;
-  --red-stamp: #ce2029;
+  --red-stamp: #CE2029;
   --shadow-ink: 3px 3px 0px #111111;
+  --paper-dot: #c8c6bd;
+  --tile-border: #c4c1b6;
+  --deep-tile: var(--ink);
+  --deep-tile-dot: var(--paper-card);
+  --milestone-dot: #ffffff;
+  --on-red: #ffffff;
+  --stamp-overlay: rgba(244, 243, 238, 0.86);
+}
+
+[data-theme="dark"] {
+  --paper: #121211;
+  --paper-card: #1C1C1A;
+  --paper-tile: #121211;
+  --paper-mid: #1C1C1A;
+  --ink: #EAE8E1;
+  --ink-muted: #aaa99f;
+  --red-stamp: #CE2029;
+  --shadow-ink: 3px 3px 0px #EAE8E1;
+  --paper-dot: rgba(234, 232, 225, 0.2);
+  --tile-border: #EAE8E1;
+  --deep-tile: #1C1C1A;
+  --deep-tile-dot: #EAE8E1;
+  --milestone-dot: #EAE8E1;
+  --on-red: #EAE8E1;
+  --stamp-overlay: rgba(18, 18, 17, 0.86);
 }
 
 body {
   background-color: var(--paper);
-  background-image: radial-gradient(#c8c6bd 1px, transparent 1px);
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
   background-size: 14px 14px;
   color: var(--ink);
   font-family: "Space Mono", monospace;
@@ -95,11 +120,14 @@ button:active {
   box-shadow: none !important;
 }
 
-.chip-btn {
+.chip-btn,
+#themeToggle {
+  width: 62px;
   padding: 3px 8px;
   font-size: 10px;
   font-weight: 700;
   box-shadow: 2px 2px 0px var(--ink);
+  text-align: center;
 }
 
 /* PAPER CARDS & CROP MARKS */
@@ -229,7 +257,7 @@ input:focus {
   margin-top: 6px;
   padding: 14px;
   background: var(--red-stamp);
-  color: #ffffff;
+  color: var(--on-red);
   border: 1.5px solid var(--ink);
   box-shadow: var(--shadow-ink);
   font-family: "DotGothic16", "Space Mono", monospace;
@@ -327,7 +355,7 @@ input:focus {
 .rubber-stamp {
   position: absolute;
   inset: 0;
-  background: rgba(244, 243, 238, 0.86);
+  background: var(--stamp-overlay);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -360,7 +388,7 @@ input:focus {
 .tile {
   position: relative;
   background: var(--paper-tile);
-  border: 1px solid #c4c1b6;
+  border: 1px solid var(--tile-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -382,15 +410,15 @@ input:focus {
 .tile.empty::before {
   top: 3px;
   left: 3px;
-  border-top: 1.5px solid #c4c1b6;
-  border-left: 1.5px solid #c4c1b6;
+  border-top: 1.5px solid var(--tile-border);
+  border-left: 1.5px solid var(--tile-border);
 }
 
 .tile.empty::after {
   bottom: 3px;
   right: 3px;
-  border-bottom: 1.5px solid #c4c1b6;
-  border-right: 1.5px solid #c4c1b6;
+  border-bottom: 1.5px solid var(--tile-border);
+  border-right: 1.5px solid var(--tile-border);
 }
 
 /* FLOATING RED-INK MERGE SCORE POPUP */
@@ -449,11 +477,11 @@ input:focus {
 
 /* Stage 3: 128 to 512 (Inverted Solid Ink Black + Paper White Dots) */
 .tile.v128, .tile.v256, .tile.v512 {
-  background: var(--ink);
+  background: var(--deep-tile);
   border: 2px solid var(--ink);
 }
 .tile.v128 .d.on, .tile.v256 .d.on, .tile.v512 .d.on {
-  background: var(--paper-card);
+  background: var(--deep-tile-dot);
 }
 
 /* Stage 4: 1024, 2048+ (Archival Red Stamp #CE2029 + White Dots) */
@@ -462,7 +490,7 @@ input:focus {
   border: 2px solid var(--ink);
 }
 .tile.v1024 .d.on, .tile.v2048 .d.on, .tile.v4096 .d.on, .tile.v8192 .d.on {
-  background: #ffffff;
+  background: var(--milestone-dot);
 }
 
 /* 5x7 CIRCULAR LED DOT-MATRIX NUMBERS */
@@ -590,7 +618,7 @@ input:focus {
 
 .tier-pill.red-rank {
   background: var(--red-stamp);
-  color: #ffffff;
+  color: var(--on-red);
 }
 
 .gauge-area {
@@ -706,7 +734,7 @@ input:focus {
   width: 20px;
   height: 20px;
   background: var(--red-stamp);
-  color: #ffffff;
+  color: var(--on-red);
   font-size: 15px;
   line-height: 1;
 }
@@ -719,7 +747,7 @@ input:focus {
 .set-btn {
   padding: 0 12px;
   background: var(--ink);
-  color: #ffffff;
+  color: var(--on-red);
   font-size: 11px;
   font-weight: 700;
 }

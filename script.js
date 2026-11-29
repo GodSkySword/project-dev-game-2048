@@ -112,6 +112,47 @@ const AudioFX = (() => {
   return { thock, slideSound, mergeSound, rankUpSound, lockSound, toggle };
 })();
 
+const ThemeMode = (() => {
+  const STORAGE_KEY = "dev2048_theme";
+
+  function apply(theme) {
+    document.documentElement.dataset.theme = theme;
+    document.getElementById("themeToggle").innerText = theme === "dark" ? "DARK" : "PAPER";
+  }
+
+  function loadPreference() {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch (error) {
+      console.warn("Theme preference could not be read from localStorage.", error);
+      return null;
+    }
+  }
+
+  function savePreference(theme) {
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch (error) {
+      console.warn("Theme preference could not be saved to localStorage.", error);
+    }
+  }
+
+  function toggle() {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    apply(theme);
+    savePreference(theme);
+    AudioFX.thock(240, 1500, 0.2);
+  }
+
+  const savedTheme = loadPreference();
+  const initialTheme = savedTheme === "light" || savedTheme === "dark"
+    ? savedTheme
+    : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  apply(initialTheme);
+
+  return { toggle };
+})();
+
 
 /* =========================================================
    2. 5x7 OFFLINE CIRCULAR DOT-MATRIX NUMBER RENDERER
